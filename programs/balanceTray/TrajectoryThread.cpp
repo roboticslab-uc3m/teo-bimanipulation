@@ -14,11 +14,7 @@ using namespace roboticslab::KdlVectorConverter;
 bool TrajectoryThread::threadInit()
 {
     startTime = yarp::os::Time::now();
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return iEncoders->getAxes(axes);
-#else
-    return iEncoders->getAxes(&axes);
-#endif
 }
 
 void TrajectoryThread::resetTime()

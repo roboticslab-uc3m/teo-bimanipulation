@@ -6,8 +6,6 @@
 #include <string>
 #include <vector>
 
-#include <yarp/conf/version.h>
-
 #include <yarp/os/PeriodicThread.h>
 #include <yarp/os/RFModule.h>
 
@@ -75,11 +73,7 @@ private:
 
     /*-- Right Arm Device --*/
     /** Axes number **/
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     std::size_t numLeftArmJoints {0};
-#else
-    int numLeftArmJoints {0};
-#endif
     /** Device **/
     yarp::dev::PolyDriver rightArmDevice;
     /** Encoders **/
@@ -107,11 +101,7 @@ private:
 
     /*-- Left Arm Device --*/
     /** Axes number **/
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     std::size_t numRightArmJoints {0};
-#else
-    int numRightArmJoints {0};
-#endif
     /** Device **/
     yarp::dev::PolyDriver leftArmDevice;
     /** Encoders **/

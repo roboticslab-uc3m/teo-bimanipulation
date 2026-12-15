@@ -6,8 +6,6 @@
 #include <mutex>
 #include <vector>
 
-#include <yarp/conf/version.h>
-
 #include <yarp/os/PeriodicThread.h>
 
 #include <yarp/dev/IEncoders.h>
@@ -51,11 +49,7 @@ private:
     roboticslab::ICartesianSolver * iCartesianSolver {nullptr};
     yarp::dev::IPositionDirect * iPositionDirect {nullptr};
     std::vector<double> position;
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     std::size_t axes {0};
-#else
-    int axes {0};
-#endif
 };
 
 #endif  // __BALANCE_THREAD_HPP__

@@ -5,8 +5,6 @@
 
 #include <kdl/trajectory.hpp>
 
-#include <yarp/conf/version.h>
-
 #include <yarp/os/PeriodicThread.h>
 
 #include <yarp/dev/IEncoders.h>
@@ -43,11 +41,7 @@ private:
     roboticslab::ICartesianSolver * iCartesianSolver {nullptr};
     KDL::Trajectory * trajectory {nullptr};
     yarp::dev::IPositionDirect * iPositionDirect {nullptr};
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     std::size_t axes {0};
-#else
-    int axes {0};
-#endif
     double startTime {0.0};
 };
 

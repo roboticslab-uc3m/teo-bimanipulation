@@ -8,11 +8,7 @@ using namespace roboticslab;
 
 bool BalanceThread::threadInit()
 {
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     return iEncoders->getAxes(axes);
-#else
-    return iEncoders->getAxes(&axes);
-#endif
 }
 
 void BalanceThread::run()

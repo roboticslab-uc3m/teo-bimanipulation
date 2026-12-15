@@ -117,7 +117,7 @@ bool BalanceTray::configure(yarp::os::ResourceFinder & rf)
     // ------ RIGHT ARM -------
 
     yarp::os::Property rightArmOptions {
-        {"device", yarp::os::Value("remote_controlboard")},
+        {"device", yarp::os::Value("controlBoard_nwc_yarp")},
         {"remote", yarp::os::Value("/" + robot + "/rightArm")},
         {"local", yarp::os::Value(balanceTrayStr + "/" + robot + "/rightArm")}
     };
@@ -139,11 +139,7 @@ bool BalanceTray::configure(yarp::os::ResourceFinder & rf)
     {
         yInfo() << "Acquired rightArmIEncoders interface";
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         if (!rightArmIEncoders->getAxes(numRightArmJoints))
-#else
-        if (!rightArmIEncoders->getAxes(&numRightArmJoints))
-#endif
         {
             yError() << "Problems acquiring numRightArmJoints";
         }
@@ -189,7 +185,7 @@ bool BalanceTray::configure(yarp::os::ResourceFinder & rf)
     // ------ LEFT ARM -------
 
     yarp::os::Property leftArmOptions {
-        {"device", yarp::os::Value("remote_controlboard")},
+        {"device", yarp::os::Value("controlBoard_nwc_yarp")},
         {"remote", yarp::os::Value("/" + robot + "/leftArm")},
         {"local", yarp::os::Value(balanceTrayStr + "/" + robot + "/leftArm")}
     };
@@ -211,11 +207,7 @@ bool BalanceTray::configure(yarp::os::ResourceFinder & rf)
     {
         yInfo() << "Acquired leftArmIEncoders interface";
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         if (!leftArmIEncoders->getAxes(numLeftArmJoints))
-#else
-        if (!leftArmIEncoders->getAxes(&numLeftArmJoints))
-#endif
         {
             yError() << "Problems acquiring numLeftArmJoints";
         }
@@ -271,11 +263,7 @@ bool BalanceTray::configure(yarp::os::ResourceFinder & rf)
     for (unsigned int joint = 0; joint < numRightArmJoints; joint++)
     {
         double min, max;
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         rightArmIControlLimits->getPosLimits(joint, &min, &max);
-#else
-        rightArmIControlLimits->getLimits(joint, &min, &max);
-#endif
         qrMin.addFloat64(min);
         qrMax.addFloat64(max);
         yInfo("Joint %d limits: [%f,%f]", joint, min, max);
@@ -320,11 +308,7 @@ bool BalanceTray::configure(yarp::os::ResourceFinder & rf)
     for (unsigned int joint = 0; joint < numLeftArmJoints; joint++)
     {
         double min, max;
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         leftArmIControlLimits->getPosLimits(joint, &min, &max);
-#else
-        leftArmIControlLimits->getLimits(joint, &min, &max);
-#endif
         qlMin.addFloat64(min);
         qlMax.addFloat64(max);
         yInfo("Joint %d limits: [%f,%f]", joint, min, max);
@@ -673,62 +657,38 @@ bool BalanceTray::configArmsToPosition(double sp, double acc)
     std::vector<double> armSpeeds(numRightArmJoints, sp); // 7,30.0
     std::vector<double> armAccelerations(numRightArmJoints, acc); // 7,30.0
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!rightArmIControlMode->setControlModes(std::vector(numRightArmJoints, yarp::dev::SelectableControlModeEnum::VOCAB_CM_POSITION)))
-#else
-    if (!rightArmIControlMode->setControlModes(std::vector(numRightArmJoints, VOCAB_CM_POSITION).data()))
-#endif
     {
         yError() << "Problems setting position control mode of: right-arm";
         return false;
     }
 
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!leftArmIControlMode->setControlModes(std::vector(numLeftArmJoints, yarp::dev::SelectableControlModeEnum::VOCAB_CM_POSITION)))
-#else
-    if (!leftArmIControlMode->setControlModes(std::vector(numLeftArmJoints, VOCAB_CM_POSITION).data()))
-#endif
     {
         yError() << "Problems setting position control mode of: left-arm";
         return false;
     }
 
     // -- Configuring speed and acceleration
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!rightArmIPositionControl->setTrajSpeeds(armSpeeds.data()))
-#else
-    if (!rightArmIPositionControl->setRefSpeeds(armSpeeds.data()))
-#endif
     {
         yError() << "Problems setting reference speed on right-arm joints";
         return false;
     }
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!leftArmIPositionControl->setTrajSpeeds(armSpeeds.data()))
-#else
-    if (!leftArmIPositionControl->setRefSpeeds(armSpeeds.data()))
-#endif
     {
         yError() << "Problems setting reference speed on left-arm joints";
         return false;
     }
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!rightArmIPositionControl->setTrajAccelerations(armAccelerations.data()))
-#else
-    if (!rightArmIPositionControl->setRefAccelerations(armAccelerations.data()))
-#endif
     {
         yError() << "Problems setting reference acceleration on right-arm joints";
         return false;
     }
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!leftArmIPositionControl->setTrajAccelerations(armAccelerations.data()))
-#else
-    if (!leftArmIPositionControl->setRefAccelerations(armAccelerations.data()))
-#endif
     {
         yError() << "Problems setting reference acceleration on left-arm joints";
         return false;
@@ -762,21 +722,13 @@ bool BalanceTray::configArmsToPositionDirect()
     // if there is no ptModeMs (=0), it's activate the external reference
     std::vector<int> rightArmControlModes(numRightArmJoints, VOCAB_CM_POSITION_DIRECT);
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!rightArmIControlMode->setControlModes(std::vector(numRightArmJoints, yarp::dev::SelectableControlModeEnum::VOCAB_CM_POSITION_DIRECT)))
-#else
-    if (!rightArmIControlMode->setControlModes(std::vector(numRightArmJoints, VOCAB_CM_POSITION_DIRECT).data()))
-#endif
     {
         yError() << "Problems setting POSITION DIRECT mode of: right-arm";
         return false;
     }
 
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
     if (!leftArmIControlMode->setControlModes(std::vector(numLeftArmJoints, yarp::dev::SelectableControlModeEnum::VOCAB_CM_POSITION_DIRECT)))
-#else
-    if (!leftArmIControlMode->setControlModes(std::vector(numLeftArmJoints, VOCAB_CM_POSITION_DIRECT).data()))
-#endif
     {
         yError() << "Problems setting POSITION DIRECT mode of: left-arm";
         return false;
@@ -809,22 +761,14 @@ bool BalanceTray::moveJointsInPosition(const std::vector<double> & rightArm, con
     while(!doneRight)
     {
         yarp::os::Time::delay(0.1);
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         rightArmIPositionControl->checkMotionDone(doneRight);
-#else
-        rightArmIPositionControl->checkMotionDone(&doneRight);
-#endif
         yDebug() << "!doneRight";
     }
 
     while(!doneLeft)
     {
         yarp::os::Time::delay(0.1);
-#if YARP_VERSION_COMPARE(>=, 4, 0, 0)
         leftArmIPositionControl->checkMotionDone(doneLeft);
-#else
-        leftArmIPositionControl->checkMotionDone(&doneLeft);
-#endif
         yDebug() << "!doneLeft";
     }
 
